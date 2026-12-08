@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#112a35" />
+  <meta name="description" content="Dashboard penjualan Shopee, HPP bahan baku, biaya usaha, dan laporan laba rugi." />
+  <title>Dashboard Usaha</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark">AU</div>
+        <div>
+          <div class="brand-name" id="brandName">Dashboard Usaha</div>
+          <div class="brand-subtitle">PENJUALAN · PRODUK · KEUANGAN</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="local-pill"><span class="dot"></span> Data tersimpan di perangkat ini</span>
+        <a class="btn btn-light btn-sm" href="https://seller.shopee.co.id/" target="_blank" rel="noopener">Buka Shopee Seller Centre ↗</a>
+      </div>
+    </header>
+
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-item" data-page="import"><span>⇧</span> Impor Shopee</button>
+      <button class="nav-item" data-page="products"><span>▤</span> Produk & HPP</button>
+      <button class="nav-item" data-page="transactions"><span>≡</span> Transaksi</button>
+      <button class="nav-item" data-page="expenses"><span>↗</span> Biaya Usaha</button>
+      <button class="nav-item" data-page="pricing"><span>⌁</span> Simulasi Harga</button>
+      <button class="nav-item" data-page="settings"><span>⚙</span> Pengaturan</button>
+    </nav>
+
+    <main class="content">
+      <section class="page active" id="page-dashboard">
+        <div class="page-heading heading-row">
+          <div>
+            <p class="eyebrow">RINGKASAN USAHA</p>
+            <h1>Dashboard Keuangan</h1>
+            <p class="muted">Pantau penjualan, HPP bahan baku, biaya Shopee, dan biaya operasional secara terpisah.</p>
+          </div>
+          <div class="heading-tools">
+            <label class="field-label" for="dashboardMonth">Periode laporan</label>
+            <select id="dashboardMonth" class="input compact"><option value="">Pilih bulan</option></select>
+          </div>
+        </div>
+        <div id="dashboardEmpty" class="empty-state hidden">
+          <div class="empty-icon">⇧</div>
+          <h2>Belum ada laporan yang diimpor</h2>
+          <p>Mulai dengan mengunggah file Excel Penghasilan Shopee. Data transaksi dan ringkasan keuangan akan dibaca otomatis.</p>
+          <button class="btn btn-primary" data-goto="import">Impor laporan Shopee</button>
+        </div>
+        <div id="dashboardContent">
+          <div class="metric-grid">
+            <article class="metric-card metric-main"><div class="metric-top"><span>Total Pendapatan</span><span class="metric-icon">↗</span></div><div class="metric-value" id="metricRevenue">Rp0</div><div class="metric-note">Sebelum potongan Shopee</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Dana Dilepas Shopee</span><span class="metric-icon">⇩</span></div><div class="metric-value" id="metricReleased">Rp0</div><div class="metric-note">Dana bersih yang dicairkan</div></article>
+            <article class="metric-card"><div class="metric-top"><span>HPP Bahan Baku</span><span class="metric-icon">◈</span></div><div class="metric-value" id="metricHpp">Rp0</div><div class="metric-note" id="metricHppNote">Menunggu data SKU</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Estimasi Laba Bersih</span><span class="metric-icon">✦</span></div><div class="metric-value" id="metricProfit">Rp0</div><div class="metric-note">Setelah HPP, biaya Shopee & biaya usaha</div></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-heading"><div><h2>Rincian biaya</h2><p class="muted small">Mengikuti kelompok biaya pada laporan Shopee.</p></div><span class="tag">Shopee</span></div>
+              <div id="costBreakdown" class="breakdown-list"></div>
+              <div class="divider"></div>
+              <div class="totals-row"><span>Biaya usaha tambahan</span><strong id="operationalTotal">Rp0</strong></div>
+              <div class="totals-row"><span>HPP bahan baku</span><strong id="hppTotalBreakdown">Rp0</strong></div>
+              <div class="totals-row totals-strong"><span>Total biaya di luar pendapatan</span><strong id="allCosts">Rp0</strong></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><h2>Analisis laba</h2><p class="muted small">Biaya bahan baku tidak dicampur dengan biaya lain.</p></div><span class="tag tag-green" id="profitMargin">Margin 0%</span></div>
+              <div class="profit-lines">
+                <div><span>Total Pendapatan</span><strong id="profitRevenue">Rp0</strong></div>
+                <div><span>(-) HPP bahan baku</span><strong id="profitHpp">Rp0</strong></div>
+                <div class="profit-subtotal"><span>Laba setelah HPP</span><strong id="grossProfit">Rp0</strong></div>
+                <div><span>(-) Biaya Shopee</span><strong id="profitShopee">Rp0</strong></div>
+                <div><span>(-) Biaya usaha lainnya</span><strong id="profitOther">Rp0</strong></div>
+                <div class="profit-final"><span>Estimasi laba bersih</span><strong id="netProfit">Rp0</strong></div>
+              </div>
+              <div id="hppWarning" class="notice notice-warn small"></div>
+            </article>
+          </div>
+          <div class="panel period-footer"><div><strong id="periodLabel">Belum ada periode</strong><span class="muted small" id="importMeta">Impor laporan untuk melihat transaksi.</span></div><button class="btn btn-outline btn-sm" data-goto="transactions">Lihat transaksi →</button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-import">
+        <div class="page-heading"><p class="eyebrow">SUMBER DATA</p><h1>Impor Laporan Shopee</h1><p class="muted">Unggah file Excel “Income / Penghasilan Sudah Dilepas” dari Seller Centre. Data dibaca langsung di browser.</p></div>
+        <div class="import-layout">
+          <article class="panel upload-panel">
+            <div class="upload-icon">⇧</div>
+            <h2>Unggah laporan penghasilan</h2>
+            <p class="muted small">Format yang didukung: .xlsx, .xls, dan .csv. Pilih file yang memiliki sheet Summary dan Penghasilan.</p>
+            <label class="upload-drop" for="incomeFile"><span class="upload-symbol">＋</span><strong>Pilih file Excel Shopee</strong><span class="muted small">atau klik area ini untuk mencari file</span><input type="file" id="incomeFile" accept=".xlsx,.xls,.csv" /></label>
+            <div class="upload-actions"><button class="btn btn-primary" id="importIncomeBtn" disabled>Proses & impor laporan</button><span class="muted small" id="selectedIncomeName">Belum ada file dipilih</span></div>
+            <div id="importStatus" class="status-line" aria-live="polite"></div>
+          </article>
+          <article class="panel guide-panel">
+            <h2>Alur mengambil laporan</h2>
+            <ol class="steps">
+              <li><span>1</span><div><strong>Buka Seller Centre</strong><p class="small muted">Masuk ke menu Keuangan → Penghasilan Saya.</p></div></li>
+              <li><span>2</span><div><strong>Pilih tab Sudah Dilepas</strong><p class="small muted">Atur tanggal periode yang ingin dilaporkan.</p></div></li>
+              <li><span>3</span><div><strong>Unduh laporan Excel</strong><p class="small muted">Unggah file tersebut di kotak sebelah kiri.</p></div></li>
+            </ol>
+            <a class="text-link" href="https://seller.shopee.co.id/" target="_blank" rel="noopener">Buka Seller Centre ↗</a>
+            <div class="notice notice-info small">Versi ini memakai impor Excel, bukan login otomatis. Jangan memasukkan password Shopee ke aplikasi ini.</div>
+          </article>
+        </div>
+        <article class="panel import-preview hidden" id="importPreview">
+          <div class="panel-heading"><div><h2>Pratinjau data</h2><p class="muted small" id="previewDescription"></p></div><span class="tag tag-green">Siap diimpor</span></div>
+          <div class="preview-grid" id="previewStats"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Riwayat impor</h2><p class="muted small">Periode yang sudah tersimpan pada browser ini.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Periode</th><th>File sumber</th><th>Transaksi</th><th>Baris SKU</th><th>Dana dilepas</th><th></th></tr></thead><tbody id="importHistory"><tr><td colspan="6" class="muted">Belum ada data impor.</td></tr></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-products">
+        <div class="page-heading"><p class="eyebrow">MASTER PRODUK</p><h1>Produk & HPP Bahan Baku</h1><p class="muted">Masukkan HPP bahan baku per SKU. Biaya tenaga kerja, kemasan, listrik, admin, dan biaya lain dicatat di luar HPP.</p></div>
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-heading"><div><h2 id="productFormTitle">Input HPP SKU</h2><p class="muted small">Bisa diisi satu per satu.</p></div><span class="tag tag-green">Hanya bahan baku</span></div>
+            <form id="productForm" class="form-grid">
+              <input type="hidden" id="editProductId" />
+              <label class="field full">SKU / Kode Produk *<input class="input" id="productSku" required placeholder="Contoh: SKU-KEDAWUNG-400" /></label>
+              <label class="field full">ID Produk Shopee (opsional)<input class="input" id="productId" placeholder="Contoh: 23136022304" /></label>
+              <label class="field full">Nama Produk<input class="input" id="productName" placeholder="Nama produk atau variasi" /></label>
+              <label class="field full">HPP bahan baku per unit (Rp) *<input class="input" id="productHpp" type="number" min="0" step="1" required placeholder="Contoh: 12500" /></label>
+              <div class="form-actions full"><button class="btn btn-primary" type="submit" id="saveProductBtn">Simpan HPP</button><button class="btn btn-light" type="button" id="cancelProductEdit" hidden>Batal edit</button></div>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Upload daftar SKU + HPP</h2><p class="muted small">Untuk mengisi banyak SKU sekaligus dari Excel.</p></div><span class="upload-icon small-icon">⇧</span></div>
+            <label class="upload-drop compact-drop" for="hppFile"><strong>Pilih file daftar HPP (.xlsx / .xls / .csv)</strong><span class="muted small">Kolom: SKU, ID Produk, Nama Produk, HPP Bahan Baku</span><input type="file" id="hppFile" accept=".xlsx,.xls,.csv" /></label>
+            <div class="upload-actions"><button class="btn btn-outline" id="importHppBtn" disabled>Impor daftar HPP</button><a class="btn btn-light" id="downloadHppTemplate" href="template-hpp-sku.xlsx" download>Unduh template Excel (7 ID Produk Oktober)</a></div>
+            <div id="hppImportStatus" class="status-line" aria-live="polite"></div>
+            <div class="notice notice-info small">Kunci pencocokan utama adalah SKU. Untuk file Oktober yang Anda kirim, kolom yang tersedia adalah <strong>ID Produk</strong>, bukan SKU variasi. Anda bisa memakai ID Produk sebagai kode sementara, atau mengunggah daftar SKU variasi yang sebenarnya.</div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Daftar HPP produk</h2><p class="muted small" id="productCount">0 SKU tersimpan</p></div><input id="productSearch" class="input search-input" placeholder="Cari SKU / nama produk…" /></div>
+          <div class="table-wrap"><table><thead><tr><th>SKU / Kode</th><th>ID Produk</th><th>Nama Produk</th><th class="right">HPP Bahan Baku / unit</th><th>Aksi</th></tr></thead><tbody id="productTable"><tr><td colspan="5" class="muted">Belum ada HPP. Isi form atau unggah Excel.</td></tr></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-transactions">
+        <div class="page-heading heading-row"><div><p class="eyebrow">RINCIAN PESANAN</p><h1>Transaksi Shopee</h1><p class="muted">Baris Order digunakan untuk ringkasan dana; baris SKU digunakan untuk pencocokan HPP.</p></div><select id="transactionMonth" class="input compact"><option value="">Pilih bulan</option></select></div>
+        <div class="notice notice-warn small" id="transactionQuantityNotice">Kuantitas tidak tersedia dalam laporan Penghasilan Oktober. Jumlah per baris SKU diinisialisasi 1 sebagai asumsi dan bisa dikoreksi, atau diperbarui dari laporan rincian pesanan.</div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Rincian SKU & HPP</h2><p class="muted small" id="transactionMeta">Belum ada transaksi.</p></div><input id="transactionSearch" class="input search-input" placeholder="Cari nomor pesanan / produk…" /></div>
+          <div class="table-wrap table-tall"><table><thead><tr><th>No. Pesanan</th><th>Produk / ID Produk</th><th>Qty</th><th>HPP bahan baku / unit</th><th>Total HPP</th><th>Status HPP</th></tr></thead><tbody id="transactionTable"><tr><td colspan="6" class="muted">Belum ada transaksi SKU.</td></tr></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-expenses">
+        <div class="page-heading"><p class="eyebrow">PENCATATAN TERPISAH</p><h1>Biaya Usaha</h1><p class="muted">Catat biaya selain HPP bahan baku. Biaya ini akan mengurangi laba bersih, tetapi tidak mengubah HPP produk.</p></div>
+        <div class="two-column">
+          <article class="panel"><div class="panel-heading"><div><h2>Tambah biaya usaha</h2><p class="muted small">Biaya operasional per tanggal transaksi.</p></div></div>
+            <form id="expenseForm" class="form-grid">
+              <label class="field">Tanggal<input class="input" id="expenseDate" type="date" required /></label>
+              <label class="field">Kategori<select class="input" id="expenseCategory"><option>Tenaga Kerja</option><option>Kemasan / Packaging</option><option>Listrik & Air</option><option>Sewa</option><option>Transportasi</option><option>Perawatan</option><option>Peralatan</option><option>Lainnya</option></select></label>
+              <label class="field full">Keterangan<input class="input" id="expenseDescription" required placeholder="Contoh: pembelian kardus dan lakban" /></label>
+              <label class="field full">Jumlah (Rp)<input class="input" id="expenseAmount" type="number" min="1" step="1" required placeholder="Contoh: 250000" /></label>
+              <div class="form-actions full"><button class="btn btn-primary" type="submit">Simpan biaya</button></div>
+            </form>
+          </article>
+          <article class="panel expense-summary"><div class="panel-heading"><div><h2>Ringkasan biaya usaha</h2><p class="muted small">Bulan aktif pada dashboard.</p></div></div><div class="big-total" id="expenseMonthTotal">Rp0</div><p class="muted small" id="expenseMonthCount">0 catatan biaya</p><div id="expenseCategorySummary"></div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><h2>Daftar biaya</h2><p class="muted small">Catatan biaya yang Anda input sendiri.</p></div><select id="expenseMonth" class="input compact"><option value="">Semua bulan</option></select></div>
+          <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th class="right">Jumlah</th><th>Aksi</th></tr></thead><tbody id="expenseTable"><tr><td colspan="5" class="muted">Belum ada biaya usaha.</td></tr></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-pricing">
+        <div class="page-heading"><p class="eyebrow">PERENCANAAN PRODUK</p><h1>Simulasi Harga Shopee</h1><p class="muted">Hitung harga target berdasarkan HPP bahan baku, biaya tambahan per unit, target laba, dan potongan persentase.</p></div>
+        <div class="two-column">
+          <article class="panel"><div class="panel-heading"><div><h2>Parameter harga</h2><p class="muted small">Persentase biaya dapat diubah sesuai tarif toko Anda.</p></div></div>
+            <form id="pricingForm" class="form-grid">
+              <label class="field full">Pilih produk<select id="pricingProduct" class="input"><option value="">Pilih SKU…</option></select></label>
+              <label class="field full">HPP bahan baku / unit (Rp)<input id="pricingHpp" class="input" type="number" min="0" value="0" /></label>
+              <label class="field full">Biaya lain per unit (Rp)<input id="pricingOther" class="input" type="number" min="0" value="0" /></label>
+              <label class="field">Target laba / unit (Rp)<input id="pricingProfit" class="input" type="number" min="0" value="5000" /></label>
+              <label class="field">Biaya platform (%)<input id="pricingFee" class="input" type="number" min="0" max="99" step="0.1" value="8" /></label>
+              <label class="field">Biaya promosi (%)<input id="pricingPromo" class="input" type="number" min="0" max="99" step="0.1" value="2" /></label>
+              <div class="form-actions full"><button class="btn btn-primary" type="button" id="calculatePrice">Hitung harga jual</button></div>
+            </form>
+          </article>
+          <article class="panel price-result"><p class="eyebrow">HARGA JUAL YANG DISARANKAN</p><div class="price-number" id="suggestedPrice">Rp0</div><p class="muted small">Estimasi berdasarkan angka yang Anda masukkan, bukan tarif resmi Shopee.</p><div class="divider"></div><div class="totals-row"><span>HPP bahan baku</span><strong id="priceHppResult">Rp0</strong></div><div class="totals-row"><span>Biaya lain per unit</span><strong id="priceOtherResult">Rp0</strong></div><div class="totals-row"><span>Target laba</span><strong id="priceProfitResult">Rp0</strong></div><div class="totals-row"><span>Total potongan (%)</span><strong id="priceFeeResult">0%</strong></div><div class="notice notice-info small">Biaya lain tidak dimasukkan ke HPP; aplikasi menghitungnya sebagai komponen terpisah dalam simulasi.</div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-heading"><p class="eyebrow">PREFERENSI & DATA</p><h1>Pengaturan</h1><p class="muted">Atur identitas toko dan buat cadangan data agar bisa dipindahkan ke perangkat lain.</p></div>
+        <div class="two-column">
+          <article class="panel"><h2>Identitas usaha</h2><form id="businessForm" class="form-grid"><label class="field full">Nama usaha / toko<input id="businessInput" class="input" placeholder="Contoh: Bubu Official Store" /></label><div class="form-actions full"><button class="btn btn-primary" type="submit">Simpan nama usaha</button></div></form></article>
+          <article class="panel"><h2>Cadangan data</h2><p class="muted small">Ekspor semua periode, transaksi, daftar HPP, dan biaya usaha ke file JSON. Simpan file ini di tempat aman.</p><div class="stack-actions"><button class="btn btn-primary" id="exportBackup">Unduh cadangan data</button><label class="btn btn-outline file-button" for="restoreBackup">Pulihkan dari file JSON<input id="restoreBackup" type="file" accept=".json,application/json" /></label></div><div id="backupStatus" class="status-line"></div></article>
+        </div>
+        <article class="panel"><h2>Catatan penggunaan</h2><ul class="plain-list"><li>Data disimpan di penyimpanan browser pada perangkat ini. Browser atau perangkat lain tidak otomatis tersinkron.</li><li>Jangan unggah file backup berisi data usaha ke repositori GitHub publik.</li><li>Impor Excel berjalan di browser. Tidak perlu memasukkan username atau password Shopee.</li><li>Koneksi otomatis Shopee memerlukan aplikasi Open Platform dan server backend untuk menyimpan kunci API secara aman; fitur itu belum diaktifkan dalam versi ini.</li></ul></article>
+      </section>
+
+      <footer class="app-footer"><span>Dashboard Usaha · Versi awal</span><span>Perhitungan HPP hanya bahan baku</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
