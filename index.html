@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#112a35" />
   <meta name="description" content="Dashboard penjualan Shopee, HPP bahan baku, biaya usaha, dan laporan laba rugi." />
-  <title>Dashboard Usaha</title>
+  <title>BUBU STORE ID — Dashboard Keuangan</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="app.js" defer></script>
@@ -14,9 +14,9 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-block">
-        <div class="brand-mark">AU</div>
+        <div class="brand-mark">BS</div>
         <div>
-          <div class="brand-name" id="brandName">Dashboard Usaha</div>
+          <div class="brand-name" id="brandName">BUBU STORE ID</div>
           <div class="brand-subtitle">PENJUALAN · PRODUK · KEUANGAN</div>
         </div>
       </div>
@@ -42,7 +42,7 @@
           <div>
             <p class="eyebrow">RINGKASAN USAHA</p>
             <h1>Dashboard Keuangan</h1>
-            <p class="muted">Pantau penjualan, HPP bahan baku, biaya Shopee, dan biaya operasional secara terpisah.</p>
+            <p class="muted">Pantau penghasilan Shopee, HPP bahan baku, modal packing, dan biaya operasional secara terpisah.</p>
           </div>
           <div class="heading-tools">
             <label class="field-label" for="dashboardMonth">Periode laporan</label>
@@ -52,15 +52,15 @@
         <div id="dashboardEmpty" class="empty-state hidden">
           <div class="empty-icon">⇧</div>
           <h2>Belum ada laporan yang diimpor</h2>
-          <p>Mulai dengan mengunggah file Excel Penghasilan Shopee. Data transaksi dan ringkasan keuangan akan dibaca otomatis.</p>
+          <p>Mulai dengan mengunggah workbook rekonsiliasi BUBU STORE ID. Data pesanan, penghasilan, dan referensi modal akan dibaca otomatis.</p>
           <button class="btn btn-primary" data-goto="import">Impor laporan Shopee</button>
         </div>
         <div id="dashboardContent">
           <div class="metric-grid">
-            <article class="metric-card metric-main"><div class="metric-top"><span>Total Pendapatan</span><span class="metric-icon">↗</span></div><div class="metric-value" id="metricRevenue">Rp0</div><div class="metric-note">Sebelum potongan Shopee</div></article>
-            <article class="metric-card"><div class="metric-top"><span>Dana Dilepas Shopee</span><span class="metric-icon">⇩</span></div><div class="metric-value" id="metricReleased">Rp0</div><div class="metric-note">Dana bersih yang dicairkan</div></article>
+            <article class="metric-card metric-main"><div class="metric-top"><span id="metricRevenueLabel">Total Pendapatan</span><span class="metric-icon">↗</span></div><div class="metric-value" id="metricRevenue">Rp0</div><div class="metric-note" id="metricRevenueNote">Sebelum potongan Shopee</div></article>
+            <article class="metric-card"><div class="metric-top"><span id="metricReleasedLabel">Modal Packing Terdata</span><span class="metric-icon">▧</span></div><div class="metric-value" id="metricReleased">Rp0</div><div class="metric-note" id="metricReleasedNote">Biaya packing terpisah dari HPP</div></article>
             <article class="metric-card"><div class="metric-top"><span>HPP Bahan Baku</span><span class="metric-icon">◈</span></div><div class="metric-value" id="metricHpp">Rp0</div><div class="metric-note" id="metricHppNote">Menunggu data SKU</div></article>
-            <article class="metric-card"><div class="metric-top"><span>Estimasi Laba Bersih</span><span class="metric-icon">✦</span></div><div class="metric-value" id="metricProfit">Rp0</div><div class="metric-note">Setelah HPP, biaya Shopee & biaya usaha</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Estimasi Laba Bersih</span><span class="metric-icon">✦</span></div><div class="metric-value" id="metricProfit">Rp0</div><div class="metric-note" id="metricProfitNote">Setelah HPP bahan baku dan biaya lain</div></article>
           </div>
           <div class="dashboard-grid">
             <article class="panel">
@@ -69,15 +69,17 @@
               <div class="divider"></div>
               <div class="totals-row"><span>Biaya usaha tambahan</span><strong id="operationalTotal">Rp0</strong></div>
               <div class="totals-row"><span>HPP bahan baku</span><strong id="hppTotalBreakdown">Rp0</strong></div>
+              <div class="totals-row"><span>Modal packing (di luar HPP)</span><strong id="packingTotalBreakdown">Rp0</strong></div>
               <div class="totals-row totals-strong"><span>Total biaya di luar pendapatan</span><strong id="allCosts">Rp0</strong></div>
             </article>
             <article class="panel">
               <div class="panel-heading"><div><h2>Analisis laba</h2><p class="muted small">Biaya bahan baku tidak dicampur dengan biaya lain.</p></div><span class="tag tag-green" id="profitMargin">Margin 0%</span></div>
               <div class="profit-lines">
-                <div><span>Total Pendapatan</span><strong id="profitRevenue">Rp0</strong></div>
+                <div><span id="profitRevenueLabel">Total Pendapatan</span><strong id="profitRevenue">Rp0</strong></div>
                 <div><span>(-) HPP bahan baku</span><strong id="profitHpp">Rp0</strong></div>
                 <div class="profit-subtotal"><span>Laba setelah HPP</span><strong id="grossProfit">Rp0</strong></div>
-                <div><span>(-) Biaya Shopee</span><strong id="profitShopee">Rp0</strong></div>
+                <div><span id="profitShopeeLabel">(-) Biaya Shopee</span><strong id="profitShopee">Rp0</strong></div>
+                <div><span>(-) Modal packing</span><strong id="profitPacking">Rp0</strong></div>
                 <div><span>(-) Biaya usaha lainnya</span><strong id="profitOther">Rp0</strong></div>
                 <div class="profit-final"><span>Estimasi laba bersih</span><strong id="netProfit">Rp0</strong></div>
               </div>
@@ -89,34 +91,39 @@
       </section>
 
       <section class="page" id="page-import">
-        <div class="page-heading"><p class="eyebrow">SUMBER DATA</p><h1>Impor Laporan Shopee</h1><p class="muted">Unggah file Excel “Income / Penghasilan Sudah Dilepas” dari Seller Centre. Data dibaca langsung di browser.</p></div>
+        <div class="page-heading"><p class="eyebrow">SUMBER DATA</p><h1>Impor Laporan Shopee</h1><p class="muted">Unggah workbook laporan laba bersih Shopee BUBU STORE ID. Aplikasi membaca sheet Ringkasan, Laporan Gabungan, Laporan Laba Bersih, Keciput Ketan, dan Patokan Modal.</p></div>
         <div class="import-layout">
           <article class="panel upload-panel">
             <div class="upload-icon">⇧</div>
-            <h2>Unggah laporan penghasilan</h2>
-            <p class="muted small">Format yang didukung: .xlsx, .xls, dan .csv. Pilih file yang memiliki sheet Summary dan Penghasilan.</p>
-            <label class="upload-drop" for="incomeFile"><span class="upload-symbol">＋</span><strong>Pilih file Excel Shopee</strong><span class="muted small">atau klik area ini untuk mencari file</span><input type="file" id="incomeFile" accept=".xlsx,.xls,.csv" /></label>
+            <h2>Unggah laporan laba bersih Shopee</h2>
+            <p class="muted small">Format utama: workbook .xlsx dengan sheet Ringkasan, Laporan Gabungan, Laporan Laba Bersih, Keciput Ketan, dan Patokan Modal. Laporan Penghasilan Shopee lama juga tetap didukung.</p>
+            <label class="upload-drop" for="incomeFile"><span class="upload-symbol">＋</span><strong>Pilih file laporan BUBU STORE ID</strong><span class="muted small">atau klik area ini untuk mencari file</span><input type="file" id="incomeFile" accept=".xlsx,.xls,.csv" /></label>
             <div class="upload-actions"><button class="btn btn-primary" id="importIncomeBtn" disabled>Proses & impor laporan</button><span class="muted small" id="selectedIncomeName">Belum ada file dipilih</span></div>
             <div id="importStatus" class="status-line" aria-live="polite"></div>
           </article>
           <article class="panel guide-panel">
             <h2>Alur mengambil laporan</h2>
             <ol class="steps">
-              <li><span>1</span><div><strong>Buka Seller Centre</strong><p class="small muted">Masuk ke menu Keuangan → Penghasilan Saya.</p></div></li>
-              <li><span>2</span><div><strong>Pilih tab Sudah Dilepas</strong><p class="small muted">Atur tanggal periode yang ingin dilaporkan.</p></div></li>
-              <li><span>3</span><div><strong>Unduh laporan Excel</strong><p class="small muted">Unggah file tersebut di kotak sebelah kiri.</p></div></li>
+              <li><span>1</span><div><strong>Buka Seller Centre</strong><p class="small muted">Gunakan workbook rekonsiliasi pesanan dan penghasilan Shopee yang sudah disusun.</p></div></li>
+              <li><span>2</span><div><strong>Periksa data gabungan</strong><p class="small muted">Pastikan nomor pesanan, jumlah, dan Total Penghasilan sudah sesuai workbook sumber.</p></div></li>
+              <li><span>3</span><div><strong>Unggah workbook Excel</strong><p class="small muted">Pilih file yang berisi ringkasan, laporan gabungan, dan rincian modal.</p></div></li>
             </ol>
             <a class="text-link" href="https://seller.shopee.co.id/" target="_blank" rel="noopener">Buka Seller Centre ↗</a>
-            <div class="notice notice-info small">Versi ini memakai impor Excel, bukan login otomatis. Jangan memasukkan password Shopee ke aplikasi ini.</div>
+            <div class="notice notice-info small">Impor berjalan di browser. Untuk workbook BUBU STORE ID, Total Penghasilan digunakan sebagaimana tercantum di file; biaya platform tidak dipotong ulang. Modal produk lama hanya referensi, bukan otomatis menjadi HPP bahan baku.</div>
           </article>
         </div>
         <article class="panel import-preview hidden" id="importPreview">
           <div class="panel-heading"><div><h2>Pratinjau data</h2><p class="muted small" id="previewDescription"></p></div><span class="tag tag-green">Siap diimpor</span></div>
           <div class="preview-grid" id="previewStats"></div>
+          <div id="importFormatNote" class="notice notice-info small hidden"></div>
+        </article>
+        <article class="panel hidden" id="modalReferencePanel">
+          <div class="panel-heading"><div><h2>Patokan Modal dari Workbook (Referensi)</h2><p class="muted small" id="modalReferenceMeta">Patokan lama ditampilkan untuk pembanding saja; tidak otomatis menjadi HPP bahan baku.</p></div><span class="tag">Bukan HPP</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Produk / Varian</th><th>Qty minimum–maksimum</th><th>Modal produk / pcs</th><th>Modal packing / pesanan</th><th>Catatan sumber</th></tr></thead><tbody id="modalReferenceTable"><tr><td colspan="5" class="muted">Belum ada patokan modal yang diimpor.</td></tr></tbody></table></div>
         </article>
         <article class="panel">
           <div class="panel-heading"><div><h2>Riwayat impor</h2><p class="muted small">Periode yang sudah tersimpan pada browser ini.</p></div></div>
-          <div class="table-wrap"><table><thead><tr><th>Periode</th><th>File sumber</th><th>Transaksi</th><th>Baris SKU</th><th>Dana dilepas</th><th></th></tr></thead><tbody id="importHistory"><tr><td colspan="6" class="muted">Belum ada data impor.</td></tr></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Periode</th><th>File sumber</th><th>Transaksi</th><th>Baris SKU</th><th>Penghasilan / dana dilepas</th><th></th></tr></thead><tbody id="importHistory"><tr><td colspan="6" class="muted">Belum ada data impor.</td></tr></tbody></table></div>
         </article>
       </section>
 
@@ -128,7 +135,7 @@
             <form id="productForm" class="form-grid">
               <input type="hidden" id="editProductId" />
               <label class="field full">SKU / Kode Produk *<input class="input" id="productSku" required placeholder="Contoh: SKU-KEDAWUNG-400" /></label>
-              <label class="field full">ID Produk Shopee (opsional)<input class="input" id="productId" placeholder="Contoh: 23136022304" /></label>
+              <label class="field full">ID Produk / kategori dari laporan (opsional)<input class="input" id="productId" placeholder="Contoh: 23136022304" /></label>
               <label class="field full">Nama Produk<input class="input" id="productName" placeholder="Nama produk atau variasi" /></label>
               <label class="field full">HPP bahan baku per unit (Rp) *<input class="input" id="productHpp" type="number" min="0" step="1" required placeholder="Contoh: 12500" /></label>
               <div class="form-actions full"><button class="btn btn-primary" type="submit" id="saveProductBtn">Simpan HPP</button><button class="btn btn-light" type="button" id="cancelProductEdit" hidden>Batal edit</button></div>
@@ -137,9 +144,9 @@
           <article class="panel">
             <div class="panel-heading"><div><h2>Upload daftar SKU + HPP</h2><p class="muted small">Untuk mengisi banyak SKU sekaligus dari Excel.</p></div><span class="upload-icon small-icon">⇧</span></div>
             <label class="upload-drop compact-drop" for="hppFile"><strong>Pilih file daftar HPP (.xlsx / .xls / .csv)</strong><span class="muted small">Kolom: SKU, ID Produk, Nama Produk, HPP Bahan Baku</span><input type="file" id="hppFile" accept=".xlsx,.xls,.csv" /></label>
-            <div class="upload-actions"><button class="btn btn-outline" id="importHppBtn" disabled>Impor daftar HPP</button><a class="btn btn-light" id="downloadHppTemplate" href="template-hpp-sku.xlsx" download>Unduh template Excel (7 ID Produk Oktober)</a></div>
+            <div class="upload-actions"><button class="btn btn-outline" id="importHppBtn" disabled>Impor daftar HPP</button><a class="btn btn-light" id="downloadHppTemplate" href="template-hpp-bubu.xlsx" download>Unduh template HPP BUBU STORE ID</a></div>
             <div id="hppImportStatus" class="status-line" aria-live="polite"></div>
-            <div class="notice notice-info small">Kunci pencocokan utama adalah SKU. Untuk file Oktober yang Anda kirim, kolom yang tersedia adalah <strong>ID Produk</strong>, bukan SKU variasi. Anda bisa memakai ID Produk sebagai kode sementara, atau mengunggah daftar SKU variasi yang sebenarnya.</div>
+            <div class="notice notice-info small">Kunci pencocokan utama adalah SKU, kategori, atau nama produk yang cocok persis. Workbook rekonsiliasi ini berisi satu baris per pesanan, bukan daftar SKU variasi. Untuk pesanan multi-produk, gunakan ekspor rincian pesanan yang memuat SKU variasi dan Qty agar HPP tidak salah dialokasikan.</div>
           </article>
         </div>
         <article class="panel">
@@ -149,11 +156,11 @@
       </section>
 
       <section class="page" id="page-transactions">
-        <div class="page-heading heading-row"><div><p class="eyebrow">RINCIAN PESANAN</p><h1>Transaksi Shopee</h1><p class="muted">Baris Order digunakan untuk ringkasan dana; baris SKU digunakan untuk pencocokan HPP.</p></div><select id="transactionMonth" class="input compact"><option value="">Pilih bulan</option></select></div>
-        <div class="notice notice-warn small" id="transactionQuantityNotice">Kuantitas tidak tersedia dalam laporan Penghasilan Oktober. Jumlah per baris SKU diinisialisasi 1 sebagai asumsi dan bisa dikoreksi, atau diperbarui dari laporan rincian pesanan.</div>
+        <div class="page-heading heading-row"><div><p class="eyebrow">RINCIAN PESANAN</p><h1>Transaksi Shopee</h1><p class="muted">Satu baris per nomor pesanan dari Laporan Gabungan. Modal produk dan packing dari workbook ditampilkan sebagai referensi, bukan HPP otomatis.</p></div><select id="transactionMonth" class="input compact"><option value="">Pilih bulan</option></select></div>
+        <div class="notice notice-warn small" id="transactionQuantityNotice">Sebagian baris dalam workbook tidak memiliki jumlah atau Total Penghasilan. Baris tanpa penghasilan tidak dimasukkan ke perhitungan laba.</div>
         <article class="panel">
-          <div class="panel-heading"><div><h2>Rincian SKU & HPP</h2><p class="muted small" id="transactionMeta">Belum ada transaksi.</p></div><input id="transactionSearch" class="input search-input" placeholder="Cari nomor pesanan / produk…" /></div>
-          <div class="table-wrap table-tall"><table><thead><tr><th>No. Pesanan</th><th>Produk / ID Produk</th><th>Qty</th><th>HPP bahan baku / unit</th><th>Total HPP</th><th>Status HPP</th></tr></thead><tbody id="transactionTable"><tr><td colspan="6" class="muted">Belum ada transaksi SKU.</td></tr></tbody></table></div>
+          <div class="panel-heading"><div><h2>Rincian Pesanan & HPP</h2><p class="muted small" id="transactionMeta">Belum ada transaksi.</p></div><input id="transactionSearch" class="input search-input" placeholder="Cari nomor pesanan / produk…" /></div>
+          <div class="table-wrap table-tall"><table><thead><tr><th>No. Pesanan</th><th>Produk / kategori modal</th><th>Qty</th><th>HPP bahan baku / unit</th><th>Total HPP</th><th>Modal produk (referensi)</th><th>Packing (referensi)</th><th>Status</th></tr></thead><tbody id="transactionTable"><tr><td colspan="8" class="muted">Belum ada transaksi.</td></tr></tbody></table></div>
         </article>
       </section>
 
@@ -203,7 +210,7 @@
         <article class="panel"><h2>Catatan penggunaan</h2><ul class="plain-list"><li>Data disimpan di penyimpanan browser pada perangkat ini. Browser atau perangkat lain tidak otomatis tersinkron.</li><li>Jangan unggah file backup berisi data usaha ke repositori GitHub publik.</li><li>Impor Excel berjalan di browser. Tidak perlu memasukkan username atau password Shopee.</li><li>Koneksi otomatis Shopee memerlukan aplikasi Open Platform dan server backend untuk menyimpan kunci API secara aman; fitur itu belum diaktifkan dalam versi ini.</li></ul></article>
       </section>
 
-      <footer class="app-footer"><span>Dashboard Usaha · Versi awal</span><span>Perhitungan HPP hanya bahan baku</span></footer>
+      <footer class="app-footer"><span>BUBU STORE ID · Dashboard Penjualan & Keuangan</span><span>HPP hanya bahan baku · packing dan biaya lain terpisah</span></footer>
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

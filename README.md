@@ -1,74 +1,85 @@
-# Dashboard Usaha — Shopee, HPP Bahan Baku, dan Biaya Operasional
+# BUBU STORE ID — Dashboard Penjualan & Keuangan
 
-Versi awal web statis untuk mengelola laporan keuangan toko. Cocok dipasang di GitHub Pages tanpa server/backend.
+Dashboard statis untuk mengelola laporan Shopee, master HPP bahan baku per SKU, biaya packing, dan biaya operasional.
 
-## Fitur
+## Isi paket
 
-- Impor laporan Excel Shopee **Penghasilan / Income Sudah Dilepas** (`.xlsx`, `.xls`, `.csv`).
-- Membaca sheet `Summary` dan `Penghasilan` secara otomatis.
-- Ringkasan pendapatan, total pengeluaran Shopee, dana dilepas, rincian biaya, HPP bahan baku, biaya usaha, dan estimasi laba bersih.
-- Input HPP bahan baku per SKU atau ID Produk secara manual.
-- Impor daftar SKU + HPP dari Excel/CSV; tersedia template CSV.
-- Koreksi kuantitas per baris SKU karena laporan Penghasilan Shopee yang digunakan tidak memuat kuantitas.
-- Pencatatan biaya operasional terpisah dari HPP.
-- Simulasi harga jual dengan persentase biaya yang dapat diubah.
-- Ekspor dan pemulihan backup JSON.
-- Data diproses di browser dan disimpan di `localStorage` perangkat yang digunakan.
+- `index.html` — halaman aplikasi.
+- `styles.css` — tampilan responsif untuk laptop dan HP.
+- `app.js` — logika dashboard, pembacaan Excel, penyimpanan lokal, HPP, dan perhitungan.
+- `template-hpp-bubu.xlsx` — template daftar SKU dan HPP bahan baku.
+- `template-hpp-bubu.csv` — template alternatif CSV.
 
-## Jalankan di komputer
+## Workbook Shopee yang didukung
 
-1. Unduh dan ekstrak ZIP.
-2. Buka `index.html` di Chrome, Edge, atau Firefox.
-3. Pastikan koneksi internet tersedia saat pertama kali membuka halaman agar library SheetJS dari jsDelivr dapat dimuat untuk membaca file Excel.
-4. Buka **Impor Shopee**, pilih laporan `Income_sudah_dilepas...xlsx`, lalu klik proses dan konfirmasi impor.
-5. Buka **Produk & HPP** untuk mengisi HPP bahan baku per SKU atau ID Produk.
-6. Masukkan biaya lain melalui **Biaya Usaha**. Biaya ini tidak akan ditambahkan ke HPP.
+Versi ini mengenali workbook rekonsiliasi BUBU STORE ID dengan sheet:
 
-## Deploy ke GitHub Pages
+- `Ringkasan`
+- `Laporan Gabungan`
+- `Ringkasan Laba`
+- `Laporan Laba Bersih`
+- `Keciput Ketan`
+- `Patokan Modal`
+- `Perlu Verifikasi Modal`
 
-1. Login ke GitHub, buat repository baru (contoh: `dashboard-usaha`).
-2. Ekstrak ZIP ini di komputer.
-3. Upload `index.html`, `styles.css`, `app.js`, `README.md`, dan `template-hpp-sku.csv` ke root repository. Jangan upload laporan keuangan toko atau backup JSON ke repository publik.
-4. Buka **Settings → Pages** pada repository.
-5. Pada **Build and deployment**, pilih **Deploy from a branch**.
-6. Pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
-7. Tunggu GitHub Pages menampilkan URL situs di bagian Pages. Buka URL tersebut.
+Laporan Penghasilan Shopee format lama dengan sheet `Summary` dan `Penghasilan` juga tetap didukung.
 
-## Format file HPP
+### Data yang dibaca dari workbook rekonsiliasi
 
-Header yang dikenali:
+Aplikasi membaca satu baris per nomor pesanan dari `Laporan Gabungan`, mencocokkan nomor pesanan dengan `Laporan Laba Bersih` dan `Keciput Ketan`, mengambil alasan verifikasi dari `Perlu Verifikasi Modal`, serta menampilkan aturan dari `Patokan Modal` sebagai referensi (bukan HPP).
 
-- `SKU` (boleh tidak ada bila memakai ID Produk)
-- `ID Produk` (opsional)
-- `Nama Produk` (opsional)
-- `HPP Bahan Baku` (wajib, nominal rupiah per unit)
+Dari workbook yang diuji, aplikasi mengenali:
 
-Contoh:
+- 593 nomor pesanan pada laporan gabungan.
+- 495 baris memiliki `Total Penghasilan`.
+- 98 pesanan tidak memiliki `Total Penghasilan`; pesanan ini tetap tampil dalam tabel tetapi tidak masuk perhitungan laba.
+- 420 transaksi ditandai pada workbook sumber sebagai perlu verifikasi modal/varian.
+- 61 pesanan batal sudah dikecualikan dari workbook sumber.
+- 71 catatan penghasilan tidak memiliki pasangan pesanan pada file Orders.
+- 4 pesanan Keciput Ketan ditandai sebagai kelompok terpisah dari laporan laba bersih utama.
+- Total `Total Penghasilan` yang terbaca: Rp24.094.276.
+- Modal packing yang teridentifikasi pada workbook sumber: Rp218.700.
+- Workbook sumber mencatat subtotal laba Rp643.132 dari 71 transaksi yang modalnya dapat dipastikan. Angka ini hanya referensi/perbandingan, bukan laba final seluruh toko.
 
-| SKU | ID Produk | Nama Produk | HPP Bahan Baku |
-|---|---|---|---:|
-| SKU-ABC-01 | 23136022304 | Produk ABC 400 gram | 12500 |
+### Perlakuan keuangan
 
-## Logika keuangan
+- **HPP aplikasi hanya menghitung bahan baku** dari master SKU yang Anda isi.
+- Kolom `Modal Produk` dari workbook sumber tidak otomatis dijadikan HPP. Nilai tersebut hanya ditampilkan sebagai referensi.
+- `Modal Packing` adalah biaya terpisah dari HPP. Nilai Rp218.700 yang dibaca merupakan packing yang tersedia pada 71 transaksi dengan modal teridentifikasi, bukan jaminan seluruh transaksi telah memiliki data packing.
+- File rekonsiliasi ini tidak memuat rincian biaya platform Shopee secara lengkap. Aplikasi menggunakan `Total Penghasilan` sesuai angka pada workbook dan tidak membuat pengurangan biaya platform tambahan yang tidak didukung oleh rincian file.
+- Biaya tenaga kerja, listrik, sewa, iklan, transportasi, dan biaya lain dicatat pada menu **Biaya Usaha**, terpisah dari HPP.
+- Estimasi laba belum final sebelum HPP semua SKU/varian yang relevan dilengkapi dan kuantitas diverifikasi.
 
-- **Total Pendapatan**: diambil dari `Summary` Shopee.
-- **Biaya Shopee**: total pengeluaran pada `Summary`; rincian biaya ditampilkan per kelompok.
-- **Dana dilepas**: diambil dari `Summary` Shopee.
-- **HPP**: hanya `kuantitas × HPP bahan baku per unit` dari daftar produk. Tidak mencakup tenaga kerja, kemasan, listrik, sewa, iklan, admin, atau ongkir.
-- **Biaya usaha lainnya**: dicatat manual dan dipisahkan dari HPP.
-- **Estimasi laba bersih**: `Total Pendapatan − Biaya Shopee − HPP bahan baku − Biaya usaha lainnya`.
+> Catatan sumber: nama listing pada workbook tidak selalu menunjukkan varian/SKU yang benar-benar dibeli. Contoh kategori `Varian Kedawung 400/500 gram tidak teridentifikasi` tidak ditebak menjadi 400 g atau 500 g. Gunakan laporan rincian pesanan yang berisi SKU variasi bila perlu pemetaan yang akurat.
 
-### Batasan data Shopee saat ini
+## Cara menjalankan di komputer
 
-Laporan Penghasilan yang dicontohkan memuat 495 baris `Order`, 504 baris `Sku`, dan 7 nilai `ID Produk` unik. File tersebut tidak memiliki kolom kuantitas dan memakai `ID Produk`, bukan SKU variasi. Karena itu, versi awal memberi nilai Qty 1 sebagai asumsi pada setiap baris SKU; pengguna perlu mengoreksi Qty atau mengimpor laporan rincian pesanan yang memiliki kuantitas. HPP per variasi akan lebih tepat bila master HPP memakai SKU variasi yang sama dengan laporan pesanan.
+1. Ekstrak seluruh isi ZIP.
+2. Buka `index.html` di browser modern.
+3. Pastikan koneksi internet aktif saat pertama kali membuka aplikasi karena pustaka pembaca Excel dimuat dari CDN.
+4. Buka menu **Impor Shopee**, pilih workbook rekonsiliasi BUBU STORE ID, klik **Proses & impor laporan**, periksa pratinjau, lalu **Konfirmasi impor**.
+5. Buka **Produk & HPP** untuk input HPP satu per satu atau unggah `template-hpp-bubu.xlsx` setelah kolom HPP diisi.
+6. Periksa **Transaksi Shopee**. Koreksi Qty bila diperlukan.
+7. Masukkan biaya di luar bahan baku pada menu **Biaya Usaha**.
+8. Unduh **Cadangan data** dari menu Pengaturan secara berkala.
 
-## Koneksi Shopee langsung
+## Cara menerbitkan dengan GitHub Pages
 
-Versi ini menyediakan tautan ke Seller Centre dan impor Excel. Login otomatis/sinkronisasi langsung belum diaktifkan. Integrasi API langsung membutuhkan aplikasi Shopee Open Platform, otorisasi penjual, dan backend aman untuk menyimpan `partner_key`/token. Jangan pernah menaruh secret API di JavaScript frontend atau repository publik.
+1. Buat repository GitHub **Public**.
+2. Upload file aplikasi ke root repository (jangan letakkan `index.html` di dalam folder lain).
+3. Buka **Settings → Pages**.
+4. Pada **Build and deployment**, pilih **Deploy from a branch**.
+5. Pilih branch `main` dan folder `/(root)`, lalu klik **Save**.
+6. Tunggu sampai URL Pages muncul pada halaman Settings → Pages.
 
-## Privasi dan penyimpanan
+## Keamanan dan privasi — penting
 
-- Excel dibaca di browser; tidak diunggah ke backend aplikasi ini.
-- Data tersimpan di browser yang sama. Hapus data browser dapat menghapus data aplikasi.
-- Gunakan **Pengaturan → Unduh cadangan data** untuk membuat backup berkala.
-- Jangan memasukkan laporan keuangan atau file backup ke repository GitHub publik.
+- Jangan upload workbook keuangan, daftar pelanggan, file backup JSON, password, atau token Shopee ke repository GitHub Public.
+- File Excel yang Anda pilih diproses di browser dan tidak diunggah ke server aplikasi ini.
+- HPP, biaya usaha, dan laporan yang sudah diimpor disimpan di `localStorage` browser pada perangkat yang digunakan. Data tidak otomatis tersinkron ke perangkat lain.
+- Gunakan **Unduh cadangan data** untuk membuat backup dan simpan di tempat privat.
+- GitHub Pages hanya meng-host halaman statis. Integrasi API Shopee otomatis/login langsung belum aktif dan memerlukan backend terpisah untuk menyimpan token akses secara aman.
+
+## Teknologi
+
+HTML, CSS, JavaScript, SheetJS (XLSX) melalui CDN, dan penyimpanan `localStorage`.
